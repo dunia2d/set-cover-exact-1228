@@ -23,13 +23,13 @@ import sys
 sys.setrecursionlimit(10000)
 
 
-def pd_weights(U, subs, elem, deg):
+def pd_weights(U, subs, elem, deg, power=1.0):
     """Dual-feasible weights via the primal-dual raising process."""
     y = [0.0] * U
     covered = [False] * U
     load = [0.0] * len(subs)
     left = U
-    r = [1.0 / deg[e] if deg[e] else 1.0 for e in range(U)]
+    r = [1.0 / (deg[e] ** power) if deg[e] else 1.0 for e in range(U)]
     while left:
         best = -1
         bestdt = 1e18
@@ -144,6 +144,9 @@ def solve_inst(U, masks):
     deg = [len(elem[e]) for e in range(U)]
     # Dual weights, scaled to integers (floor keeps every subset load <= Q).
     y = pd_weights(U, subs, elem, deg)
+    y2 = pd_weights(U, subs, elem, deg, 0.5)
+    if sum(y2) > sum(y):
+        y = y2
     Q = 4096
     w = [int(y[e] * Q) for e in range(U)]
     tables = []
