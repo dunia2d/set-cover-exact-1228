@@ -235,8 +235,8 @@ def solve_inst(U, masks):
             if f is None or k > f:
                 fail[unc] = k
             return False
-        gains = sorted(((m & unc).bit_count() for m in masks), reverse=True)
-        if sum(gains[:k]) < pc:
+        gains = sorted(((m & unc).bit_count() for m in masks), reverse=True) if pc > 6 * k else []
+        if gains and sum(gains[:k]) < pc:
             if f is None or k > f:
                 fail[unc] = k
             return False
